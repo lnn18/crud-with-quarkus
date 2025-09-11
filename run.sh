@@ -18,7 +18,7 @@ export QUARKUS_HTTP_PORT=${QUARKUS_HTTP_PORT:-8081}
 export QUARKUS_HTTP_HOST=${QUARKUS_HTTP_HOST:-0.0.0.0}
 
 # Profile de la aplicación (mariadb o mongodb)
-export QUARKUS_PROFILE=${QUARKUS_PROFILE:-mariadb}
+export QUARKUS_PROFILE=${QUARKUS_PROFILE:-mongodb}
 
 # Configuración de MongoDB (si se usa)
 export QUARKUS_MONGODB_CONNECTION_STRING=${QUARKUS_MONGODB_CONNECTION_STRING:-mongodb://products_user:products_password@168.231.70.237:37018/products_db}

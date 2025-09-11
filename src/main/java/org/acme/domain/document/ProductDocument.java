@@ -1,7 +1,9 @@
 package org.acme.domain.document;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.quarkus.mongodb.panache.common.MongoEntity;
 import jakarta.validation.constraints.*;
+import org.bson.codecs.pojo.annotations.BsonIgnore;
 import org.bson.types.ObjectId;
 
 import java.math.BigDecimal;
@@ -106,10 +108,14 @@ public class ProductDocument {
     }
 
     // Métodos de utilidad para ObjectId
+    @BsonIgnore
+    @JsonIgnore
     public String getIdAsString() {
         return id != null ? id.toHexString() : null;
     }
 
+    @BsonIgnore
+    @JsonIgnore
     public void setIdFromString(String idString) {
         if (idString != null && !idString.isEmpty()) {
             this.id = new ObjectId(idString);
