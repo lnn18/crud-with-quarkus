@@ -93,7 +93,7 @@ public class ProductMapper {
         }
         
         ProductDTO dto = new ProductDTO();
-        dto.setId(document.getIdAsString());
+        dto.setId(document.toStringId());
         dto.setName(document.name);
         dto.setDescription(document.description);
         dto.setPrice(document.price);

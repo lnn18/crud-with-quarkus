@@ -76,7 +76,7 @@ public class CategoryMapper {
         }
         
         CategoryDTO dto = new CategoryDTO();
-        dto.setId(document.getIdAsString());
+        dto.setId(document.toStringId());
         dto.setName(document.name);
         dto.setDescription(document.description);
         dto.setActive(document.active);

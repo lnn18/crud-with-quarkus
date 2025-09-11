@@ -71,15 +71,11 @@ public class CategoryDocument {
     }
 
     // Métodos de utilidad
-    @BsonIgnore
-    @JsonIgnore
-    public String getIdAsString() {
+    public String toStringId() {
         return id != null ? id.toHexString() : null;
     }
 
-    @BsonIgnore
-    @JsonIgnore
-    public void setIdFromString(String idString) {
+    public void fromStringId(String idString) {
         if (idString != null && !idString.isEmpty()) {
             this.id = new ObjectId(idString);
         }
