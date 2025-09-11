@@ -23,20 +23,13 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Recurso REST para Category
- * Expone endpoints para operaciones CRUD de categorías
- * 
- * Decisiones técnicas:
- * - Documentación OpenAPI completa
- * - Validaciones con Bean Validation
- * - Manejo de errores con códigos HTTP apropiados
- * - Soporte para paginación y filtros
- * - Separación clara entre DTOs de entrada y salida
+ * Recurso REST para Category - CRUD Básico
+ * Expone solo los endpoints básicos para operaciones CRUD de categorías
  */
 @Path("/api/categories")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@Tag(name = "Categories", description = "Operations related to product categories")
+@Tag(name = "Categories", description = "Basic CRUD operations for categories")
 public class CategoryResource {
 
     @Inject
@@ -78,80 +71,26 @@ public class CategoryResource {
     }
 
     @GET
-    @Operation(summary = "Get all categories", description = "Retrieves all categories with pagination and filtering")
+    @Operation(summary = "Get all categories", description = "Retrieves all categories with pagination")
     @APIResponses({
         @APIResponse(responseCode = "200", description = "Categories retrieved successfully",
                     content = @Content(schema = @Schema(implementation = CategoryDTO.class)))
     })
     public Response findAll(
             @Parameter(description = "Page number (0-based)") @QueryParam("page") @DefaultValue("0") @Min(0) int page,
-            @Parameter(description = "Page size") @QueryParam("size") @DefaultValue("20") @Min(1) int size,
-            @Parameter(description = "Filter by name (partial match)") @QueryParam("name") String nameFilter,
-            @Parameter(description = "Filter by active status") @QueryParam("active") Boolean activeFilter) {
-        
-        Page pageRequest = Page.of(page, size);
-        List<CategoryDTO> categories;
-        long totalCount;
+            @Parameter(description = "Page size") @QueryParam("size") @DefaultValue("20") @Min(1) int size) {
 
-        if (nameFilter != null || activeFilter != null) {
-            categories = categoryService.findWithFilters(nameFilter, activeFilter, pageRequest);
-            totalCount = categoryService.countWithFilters(nameFilter, activeFilter);
-        } else {
-            categories = categoryService.findAll(pageRequest);
-            totalCount = categoryService.count();
-        }
+        Page pageRequest = Page.of(page, size);
+        List<CategoryDTO> categories = categoryService.findAll(pageRequest);
+        long totalCount = categoryService.count();
 
         PaginatedResponse<CategoryDTO> response = new PaginatedResponse<>(
                 categories, page, size, totalCount);
-        
+
         return Response.ok(response).build();
     }
 
-    @GET
-    @Path("/active")
-    @Operation(summary = "Get active categories", description = "Retrieves only active categories")
-    @APIResponses({
-        @APIResponse(responseCode = "200", description = "Active categories retrieved successfully",
-                    content = @Content(schema = @Schema(implementation = CategoryDTO.class)))
-    })
-    public Response findActive(
-            @Parameter(description = "Page number (0-based)") @QueryParam("page") @DefaultValue("0") @Min(0) int page,
-            @Parameter(description = "Page size") @QueryParam("size") @DefaultValue("20") @Min(1) int size) {
-        
-        if (page == 0 && size == 20) {
-            // Sin paginación para casos simples
-            List<CategoryDTO> categories = categoryService.findActive();
-            return Response.ok(categories).build();
-        } else {
-            // Con paginación
-            Page pageRequest = Page.of(page, size);
-            List<CategoryDTO> categories = categoryService.findActive(pageRequest);
-            long totalCount = categoryService.countActive();
-            
-            PaginatedResponse<CategoryDTO> response = new PaginatedResponse<>(
-                    categories, page, size, totalCount);
-            
-            return Response.ok(response).build();
-        }
-    }
 
-    @GET
-    @Path("/search")
-    @Operation(summary = "Search categories by name", description = "Searches categories by partial name match")
-    @APIResponses({
-        @APIResponse(responseCode = "200", description = "Search completed successfully",
-                    content = @Content(schema = @Schema(implementation = CategoryDTO.class)))
-    })
-    public Response search(
-            @Parameter(description = "Search term") @QueryParam("q") @NotBlank String searchTerm,
-            @Parameter(description = "Page number (0-based)") @QueryParam("page") @DefaultValue("0") @Min(0) int page,
-            @Parameter(description = "Page size") @QueryParam("size") @DefaultValue("20") @Min(1) int size) {
-        
-        Page pageRequest = Page.of(page, size);
-        List<CategoryDTO> categories = categoryService.findByNameContaining(searchTerm, pageRequest);
-        
-        return Response.ok(categories).build();
-    }
 
     @PUT
     @Path("/{id}")
@@ -178,37 +117,7 @@ public class CategoryResource {
         }
     }
 
-    @PATCH
-    @Path("/{id}/activate")
-    @Operation(summary = "Activate category", description = "Activates a category")
-    @APIResponses({
-        @APIResponse(responseCode = "200", description = "Category activated successfully"),
-        @APIResponse(responseCode = "404", description = "Category not found")
-    })
-    public Response activate(@Parameter(description = "Category ID") @PathParam("id") @NotBlank String id) {
-        boolean activated = categoryService.activate(id);
-        if (activated) {
-            return Response.ok(new SuccessResponse("Category activated successfully")).build();
-        }
-        return Response.status(Response.Status.NOT_FOUND)
-                .entity(new ErrorResponse("Category not found with ID: " + id)).build();
-    }
 
-    @PATCH
-    @Path("/{id}/deactivate")
-    @Operation(summary = "Deactivate category", description = "Deactivates a category")
-    @APIResponses({
-        @APIResponse(responseCode = "200", description = "Category deactivated successfully"),
-        @APIResponse(responseCode = "404", description = "Category not found")
-    })
-    public Response deactivate(@Parameter(description = "Category ID") @PathParam("id") @NotBlank String id) {
-        boolean deactivated = categoryService.deactivate(id);
-        if (deactivated) {
-            return Response.ok(new SuccessResponse("Category deactivated successfully")).build();
-        }
-        return Response.status(Response.Status.NOT_FOUND)
-                .entity(new ErrorResponse("Category not found with ID: " + id)).build();
-    }
 
     @DELETE
     @Path("/{id}")
@@ -226,19 +135,7 @@ public class CategoryResource {
                 .entity(new ErrorResponse("Category not found with ID: " + id)).build();
     }
 
-    @GET
-    @Path("/stats")
-    @Operation(summary = "Get category statistics", description = "Retrieves statistics about categories")
-    @APIResponses({
-        @APIResponse(responseCode = "200", description = "Statistics retrieved successfully")
-    })
-    public Response getStats() {
-        long totalCount = categoryService.count();
-        long activeCount = categoryService.countActive();
-        
-        CategoryStatsResponse stats = new CategoryStatsResponse(totalCount, activeCount);
-        return Response.ok(stats).build();
-    }
+
 
     // Clases auxiliares para respuestas
     public static class ErrorResponse {
@@ -257,15 +154,7 @@ public class CategoryResource {
         }
     }
 
-    public static class CategoryStatsResponse {
-        public long total;
-        public long active;
-        
-        public CategoryStatsResponse(long total, long active) {
-            this.total = total;
-            this.active = active;
-        }
-    }
+
 
     public static class PaginatedResponse<T> {
         public List<T> content;
